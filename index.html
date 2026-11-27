@@ -1,0 +1,202 @@
+
+<div id="eqadam-salary">
+  <style>
+    #eqadam-salary {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 25px;
+      background: #f3f8ff;
+      border-radius: 18px;
+      color: #183153;
+      box-sizing: border-box;
+    }
+
+    #eqadam-salary * {
+      box-sizing: border-box;
+    }
+
+    #eqadam-salary h2 {
+      text-align: center;
+      color: #1261a6;
+      margin: 0 0 10px;
+      font-size: 27px;
+    }
+
+    #eqadam-salary .subtitle {
+      text-align: center;
+      color: #65758b;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    #eqadam-salary label {
+      display: block;
+      font-weight: 600;
+      margin: 17px 0 8px;
+    }
+
+    #eqadam-salary input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #cbd9e8;
+      border-radius: 9px;
+      font-size: 16px;
+      background: white;
+      outline: none;
+    }
+
+    #eqadam-salary input:focus {
+      border-color: #1673c9;
+    }
+
+    #eqadam-salary button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 23px;
+      border: none;
+      border-radius: 9px;
+      background: #1268b3;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #eqadam-salary button:hover {
+      background: #084d8c;
+    }
+
+    #eqadam-salary .result {
+      display: none;
+      margin-top: 22px;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #dce8f5;
+    }
+
+    #eqadam-salary .result p {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #e9eef5;
+      padding: 10px 0;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    #eqadam-salary .result .net {
+      color: #087b50;
+      font-size: 19px;
+      font-weight: bold;
+      border: none;
+    }
+
+    #eqadam-salary .note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #758398;
+      margin-top: 18px;
+    }
+  </style>
+
+  <h2>Жалақы калькуляторы</h2>
+  <div class="subtitle">
+    еQadam — жалақыңызды оңай есептеңіз
+  </div>
+
+  <label for="eq-gross">Айлық жалақы (₸)</label>
+  <input
+    id="eq-gross"
+    type="number"
+    min="0"
+    step="1000"
+    placeholder="Мысалы: 250000"
+  >
+
+  <label for="eq-deduction">Ұсталым мөлшері (%)</label>
+  <input
+    id="eq-deduction"
+    type="number"
+    min="0"
+    max="100"
+    step="0.1"
+    value="10"
+  >
+
+  <button type="button" id="eq-calculate">
+    Жалақыны есептеу
+  </button>
+
+  <div class="result" id="eq-result" aria-live="polite">
+    <p>
+      <span>Жалпы жалақы:</span>
+      <strong id="eq-total"></strong>
+    </p>
+    <p>
+      <span>Ұсталым сомасы:</span>
+      <strong id="eq-withheld"></strong>
+    </p>
+    <p class="net">
+      <span>Таза жалақы:</span>
+      <strong id="eq-net"></strong>
+    </p>
+  </div>
+
+  <div class="note">
+    * Бұл — жалпы ұсталым пайызын қолданатын
+    демонстрациялық калькулятор. Нақты салықтар мен
+    міндетті төлемдердің жеке ережелері ескерілмейді.
+  </div>
+
+  <script>
+    (function () {
+      const root = document.getElementById("eqadam-salary");
+      if (!root) return;
+
+      const salary = root.querySelector("#eq-gross");
+      const rate = root.querySelector("#eq-deduction");
+      const result = root.querySelector("#eq-result");
+
+      function formatMoney(value) {
+        return new Intl.NumberFormat("kk-KZ", {
+          maximumFractionDigits: 0
+        }).format(value) + " ₸";
+      }
+
+      root.querySelector("#eq-calculate").addEventListener("click", function () {
+        const gross = Number(salary.value);
+        const percent = Number(rate.value);
+
+        if (
+          salary.value === "" ||
+          !Number.isFinite(gross) ||
+          gross <= 0 ||
+          !Number.isFinite(percent) ||
+          rate.value === "" ||
+          percent < 0 ||
+          percent > 100
+        ) {
+          alert("Жалақы мен ұсталым пайызын дұрыс енгізіңіз!");
+          result.style.display = "none";
+          return;
+        }
+
+        const withheld = gross * percent / 100;
+        const net = gross - withheld;
+
+        root.querySelector("#eq-total").textContent =
+          formatMoney(gross);
+
+        root.querySelector("#eq-withheld").textContent =
+          formatMoney(withheld);
+
+        root.querySelector("#eq-net").textContent =
+          formatMoney(net);
+
+        result.style.display = "block";
+      });
+    })();
+  </script>
+</div>
